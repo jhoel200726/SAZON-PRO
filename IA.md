@@ -13,7 +13,6 @@
 ## 3. Prompts principales
 1. "usa la rubrica llamada 2_Proyecto_Personal_LP2 Y AGREGALE LO QUE FALTE A LOS SIGUIENTES PROYECTOS EN .ZIP Y YA ENTREGALOS TODO TERMINADO CON LO QUE VA A SER CALIFICADO EN BASE A LA RUBRICA HAZLO CON POCOS TOKENS"
 2. "es este trata de un restaurante ahi modificale en base a lo que requiere el documento y lo que dice en el pptx pero hazlo bien para que luego me ayudes a subirle a git hub y hazle los cambios que sean necesarios para que quede bien y me mandas ya completo en .zip sin que falte nada , el front en react pero en el mismo proyecto la base de datos estoy trabajando en mysql con el usuario root y contraseña 2007 y la base de datos se llama sazon_pro y el soap elije el adecuado para el proyecto y hazlo con pocos tokens pero bien"
-3. "PERO COMPLETA ESE ia.md Y AGREGALE A CADA PROYECTO BIEN ECHO Y CON POCOS TOKENS"
 
 ## 4. Qué generó la IA y qué modifiqué yo
 - La IA generó: la migración a MySQL, `Passwords`, `JwtService`/`JwtFilter`, `AuthServlet`, los DTO con Bean Validation, el front React, el simulador, `docs/insomnia_collection.json`, el README y este archivo.
