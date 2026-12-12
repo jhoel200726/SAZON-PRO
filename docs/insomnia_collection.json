@@ -1,0 +1,487 @@
+{
+ "_type": "export",
+ "__export_format": 4,
+ "resources": [
+  {
+   "_id": "wrk",
+   "_type": "workspace",
+   "name": "Sazón Pro"
+  },
+  {
+   "_id": "env",
+   "_type": "environment",
+   "parentId": "wrk",
+   "name": "Base",
+   "data": {
+    "token": "PEGAR_AQUI_EL_TOKEN_DEL_LOGIN",
+    "tokenConsulta": "PEGAR_TOKEN_DE_ana"
+   }
+  },
+  {
+   "_id": "f1",
+   "_type": "request_group",
+   "parentId": "wrk",
+   "name": "1 · Auth (JWT)"
+  },
+  {
+   "_id": "req_1",
+   "_type": "request",
+   "parentId": "f1",
+   "name": "Login admin → copiar token al entorno",
+   "method": "POST",
+   "url": "http://localhost:8080/api/v1/auth/login",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": {
+    "mimeType": "application/json",
+    "text": "{\"username\": \"admin\", \"password\": \"Admin#2026\"}"
+   }
+  },
+  {
+   "_id": "req_2",
+   "_type": "request",
+   "parentId": "f1",
+   "name": "Login ana (rol CONSULTA)",
+   "method": "POST",
+   "url": "http://localhost:8080/api/v1/auth/login",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": {
+    "mimeType": "application/json",
+    "text": "{\"username\": \"ana\", \"password\": \"Clave#2026\"}"
+   }
+  },
+  {
+   "_id": "req_3",
+   "_type": "request",
+   "parentId": "f1",
+   "name": "Login inválido (401)",
+   "method": "POST",
+   "url": "http://localhost:8080/api/v1/auth/login",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": {
+    "mimeType": "application/json",
+    "text": "{\"username\": \"admin\", \"password\": \"mala\"}"
+   }
+  },
+  {
+   "_id": "req_4",
+   "_type": "request",
+   "parentId": "f1",
+   "name": "Login sin datos (400 por campo)",
+   "method": "POST",
+   "url": "http://localhost:8080/api/v1/auth/login",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": {
+    "mimeType": "application/json",
+    "text": "{\"username\": \"\", \"password\": \"\"}"
+   }
+  },
+  {
+   "_id": "req_5",
+   "_type": "request",
+   "parentId": "f1",
+   "name": "Sesión actual",
+   "method": "GET",
+   "url": "http://localhost:8080/api/v1/auth/sesion",
+   "headers": [
+    {
+     "name": "Authorization",
+     "value": "Bearer {{ _.token }}"
+    }
+   ]
+  },
+  {
+   "_id": "f2",
+   "_type": "request_group",
+   "parentId": "wrk",
+   "name": "2 · Clientes REST/Servlet (CRUD)"
+  },
+  {
+   "_id": "req_6",
+   "_type": "request",
+   "parentId": "f2",
+   "name": "Listar (200)",
+   "method": "GET",
+   "url": "http://localhost:8080/api/v1/clientes",
+   "headers": [
+    {
+     "name": "Authorization",
+     "value": "Bearer {{ _.token }}"
+    }
+   ]
+  },
+  {
+   "_id": "req_7",
+   "_type": "request",
+   "parentId": "f2",
+   "name": "Sin token (401)",
+   "method": "GET",
+   "url": "http://localhost:8080/api/v1/clientes",
+   "headers": []
+  },
+  {
+   "_id": "req_8",
+   "_type": "request",
+   "parentId": "f2",
+   "name": "Buscar por id (200)",
+   "method": "GET",
+   "url": "http://localhost:8080/api/v1/clientes/1",
+   "headers": [
+    {
+     "name": "Authorization",
+     "value": "Bearer {{ _.token }}"
+    }
+   ]
+  },
+  {
+   "_id": "req_9",
+   "_type": "request",
+   "parentId": "f2",
+   "name": "Buscar inexistente (404)",
+   "method": "GET",
+   "url": "http://localhost:8080/api/v1/clientes/9999",
+   "headers": [
+    {
+     "name": "Authorization",
+     "value": "Bearer {{ _.token }}"
+    }
+   ]
+  },
+  {
+   "_id": "req_10",
+   "_type": "request",
+   "parentId": "f2",
+   "name": "Crear válido (201 + Location)",
+   "method": "POST",
+   "url": "http://localhost:8080/api/v1/clientes",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    },
+    {
+     "name": "Authorization",
+     "value": "Bearer {{ _.token }}"
+    }
+   ],
+   "body": {
+    "mimeType": "application/json",
+    "text": "{\"nombre\": \"Lucía Andrade\", \"correo\": \"lucia.a@example.com\", \"telefono\": \"0991234567\", \"cedula\": \"0926687856\"}"
+   }
+  },
+  {
+   "_id": "req_11",
+   "_type": "request",
+   "parentId": "f2",
+   "name": "Crear inválido (400 errores por campo)",
+   "method": "POST",
+   "url": "http://localhost:8080/api/v1/clientes",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    },
+    {
+     "name": "Authorization",
+     "value": "Bearer {{ _.token }}"
+    }
+   ],
+   "body": {
+    "mimeType": "application/json",
+    "text": "{\"nombre\": \"\", \"correo\": \"x.gmail.com\", \"telefono\": \"123\", \"cedula\": \"abc\"}"
+   }
+  },
+  {
+   "_id": "req_12",
+   "_type": "request",
+   "parentId": "f2",
+   "name": "Crear duplicado correo (409)",
+   "method": "POST",
+   "url": "http://localhost:8080/api/v1/clientes",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    },
+    {
+     "name": "Authorization",
+     "value": "Bearer {{ _.token }}"
+    }
+   ],
+   "body": {
+    "mimeType": "application/json",
+    "text": "{\"nombre\": \"Otro\", \"correo\": \"ana@example.com\", \"telefono\": \"0991234568\", \"cedula\": \"1713175071\"}"
+   }
+  },
+  {
+   "_id": "req_13",
+   "_type": "request",
+   "parentId": "f2",
+   "name": "Editar (200)",
+   "method": "PUT",
+   "url": "http://localhost:8080/api/v1/clientes/5",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    },
+    {
+     "name": "Authorization",
+     "value": "Bearer {{ _.token }}"
+    }
+   ],
+   "body": {
+    "mimeType": "application/json",
+    "text": "{\"nombre\": \"Diego Paz Mejía\", \"correo\": \"diego@example.com\", \"telefono\": \"0990000005\", \"cedula\": \"0926687856\"}"
+   }
+  },
+  {
+   "_id": "req_14",
+   "_type": "request",
+   "parentId": "f2",
+   "name": "Eliminar como CONSULTA (403)",
+   "method": "DELETE",
+   "url": "http://localhost:8080/api/v1/clientes/5",
+   "headers": [
+    {
+     "name": "Authorization",
+     "value": "Bearer {{ _.tokenConsulta }}"
+    }
+   ]
+  },
+  {
+   "_id": "req_15",
+   "_type": "request",
+   "parentId": "f2",
+   "name": "Eliminar como ADMIN (204)",
+   "method": "DELETE",
+   "url": "http://localhost:8080/api/v1/clientes/5",
+   "headers": [
+    {
+     "name": "Authorization",
+     "value": "Bearer {{ _.token }}"
+    }
+   ]
+  },
+  {
+   "_id": "req_16",
+   "_type": "request",
+   "parentId": "f2",
+   "name": "Eliminar con reservas (409)",
+   "method": "DELETE",
+   "url": "http://localhost:8080/api/v1/clientes/1",
+   "headers": [
+    {
+     "name": "Authorization",
+     "value": "Bearer {{ _.token }}"
+    }
+   ]
+  },
+  {
+   "_id": "f3",
+   "_type": "request_group",
+   "parentId": "wrk",
+   "name": "3 · Mesas, platos y reservas"
+  },
+  {
+   "_id": "req_17",
+   "_type": "request",
+   "parentId": "f3",
+   "name": "Mesas públicas (200)",
+   "method": "GET",
+   "url": "http://localhost:8080/api/v1/mesas?personas=4",
+   "headers": []
+  },
+  {
+   "_id": "req_18",
+   "_type": "request",
+   "parentId": "f3",
+   "name": "Carta pública (200)",
+   "method": "GET",
+   "url": "http://localhost:8080/api/v1/platos",
+   "headers": []
+  },
+  {
+   "_id": "req_19",
+   "_type": "request",
+   "parentId": "f3",
+   "name": "Listar reservas (JOIN cliente + mesa)",
+   "method": "GET",
+   "url": "http://localhost:8080/api/v1/reservas",
+   "headers": [
+    {
+     "name": "Authorization",
+     "value": "Bearer {{ _.token }}"
+    }
+   ]
+  },
+  {
+   "_id": "req_20",
+   "_type": "request",
+   "parentId": "f3",
+   "name": "Crear reserva (201)",
+   "method": "POST",
+   "url": "http://localhost:8080/api/v1/reservas",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    },
+    {
+     "name": "Authorization",
+     "value": "Bearer {{ _.token }}"
+    }
+   ],
+   "body": {
+    "mimeType": "application/json",
+    "text": "{\"fechaHora\": \"2027-03-10T20:00\", \"personas\": 2, \"notas\": \"Aniversario\", \"estado\": \"PENDIENTE\", \"clienteId\": 2, \"mesaId\": 3}"
+   }
+  },
+  {
+   "_id": "req_21",
+   "_type": "request",
+   "parentId": "f3",
+   "name": "Crear reserva lunes/horario (400)",
+   "method": "POST",
+   "url": "http://localhost:8080/api/v1/reservas",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    },
+    {
+     "name": "Authorization",
+     "value": "Bearer {{ _.token }}"
+    }
+   ],
+   "body": {
+    "mimeType": "application/json",
+    "text": "{\"fechaHora\": \"2027-03-08T20:00\", \"personas\": 2, \"clienteId\": 2, \"mesaId\": 3}"
+   }
+  },
+  {
+   "_id": "req_22",
+   "_type": "request",
+   "parentId": "f3",
+   "name": "Reserva pública (201)",
+   "method": "POST",
+   "url": "http://localhost:8080/api/v1/reservas/publica",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "application/json"
+    }
+   ],
+   "body": {
+    "mimeType": "application/json",
+    "text": "{\"nombre\": \"Visita Web\", \"correo\": \"visita@example.com\", \"telefono\": \"0995551234\", \"mesaId\": 4, \"personas\": 4, \"fechaHora\": \"2027-03-12T13:00\", \"notas\": \"\"}"
+   }
+  },
+  {
+   "_id": "f4",
+   "_type": "request_group",
+   "parentId": "wrk",
+   "name": "4 · SOAP (sistema externo)"
+  },
+  {
+   "_id": "req_23",
+   "_type": "request",
+   "parentId": "f4",
+   "name": "WSDL",
+   "method": "GET",
+   "url": "http://localhost:8080/ws/reservas?wsdl",
+   "headers": []
+  },
+  {
+   "_id": "req_24",
+   "_type": "request",
+   "parentId": "f4",
+   "name": "ConsultarReserva RES-1",
+   "method": "POST",
+   "url": "http://localhost:8080/ws/reservas",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "text/xml"
+    }
+   ],
+   "body": {
+    "mimeType": "text/xml",
+    "text": "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><n:ConsultarReserva xmlns:n=\"http://sazonpro.uio.edu/reservas\"><n:codigo>RES-1</n:codigo></n:ConsultarReserva></s:Body></s:Envelope>"
+   }
+  },
+  {
+   "_id": "req_25",
+   "_type": "request",
+   "parentId": "f4",
+   "name": "RegistrarReserva válida",
+   "method": "POST",
+   "url": "http://localhost:8080/ws/reservas",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "text/xml"
+    }
+   ],
+   "body": {
+    "mimeType": "text/xml",
+    "text": "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><n:RegistrarReserva xmlns:n=\"http://sazonpro.uio.edu/reservas\"><n:fechaHora>2027-03-11T19:00</n:fechaHora><n:personas>2</n:personas><n:clienteId>1</n:clienteId><n:mesaId>2</n:mesaId></n:RegistrarReserva></s:Body></s:Envelope>"
+   }
+  },
+  {
+   "_id": "req_26",
+   "_type": "request",
+   "parentId": "f4",
+   "name": "RegistrarReserva inválida → SOAP Fault",
+   "method": "POST",
+   "url": "http://localhost:8080/ws/reservas",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "text/xml"
+    }
+   ],
+   "body": {
+    "mimeType": "text/xml",
+    "text": "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><n:RegistrarReserva xmlns:n=\"http://sazonpro.uio.edu/reservas\"><n:fechaHora>2027-03-11T19:00</n:fechaHora><n:personas>99</n:personas><n:clienteId>1</n:clienteId><n:mesaId>2</n:mesaId></n:RegistrarReserva></s:Body></s:Envelope>"
+   }
+  },
+  {
+   "_id": "req_27",
+   "_type": "request",
+   "parentId": "f4",
+   "name": "ConsultarReserva inexistente → SOAP Fault",
+   "method": "POST",
+   "url": "http://localhost:8080/ws/reservas",
+   "headers": [
+    {
+     "name": "Content-Type",
+     "value": "text/xml"
+    }
+   ],
+   "body": {
+    "mimeType": "text/xml",
+    "text": "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><n:ConsultarReserva xmlns:n=\"http://sazonpro.uio.edu/reservas\"><n:codigo>RES-9999</n:codigo></n:ConsultarReserva></s:Body></s:Envelope>"
+   }
+  }
+ ]
+}

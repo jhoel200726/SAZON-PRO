@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReservaExterna · Central de reservas</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;background:#10212b;color:#eee}
+h1{margin:0}h1 span{color:#5fb0ff}.sub{color:#9ab;margin:.2rem 0 1.5rem}
+section{background:#16303f;border:1px solid #28506a;border-radius:14px;padding:1rem 1.2rem;margin-bottom:1rem}
+label{display:block;font-size:.8rem;color:#9ab;margin-top:.6rem}input,button{display:block;width:100%;padding:.55rem;box-sizing:border-box;border-radius:8px;border:1px solid #38627c;background:#0c1a22;color:#fff;font:inherit}
+input.bad{border-color:#ff7a6a}small{color:#ff9a8a;min-height:1em;display:block}button{margin-top:.8rem;background:#2e7fd0;border:0;font-weight:700;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.ok{background:#16301d;border:1px solid #2f6b3d;padding:.7rem;border-radius:8px}.fault{background:#3a1713;border:1px solid #7a2c22;padding:.7rem;border-radius:8px}
+details{margin-top:.6rem;color:#9ab}pre{white-space:pre-wrap;word-break:break-all;font-size:.75rem}
+</style></head><body>
+<h1>Reserva<span>Externa</span></h1>
+<p class="sub">Sistema externo simulado · se conecta con Sazón Pro por SOAP (<code id="url"></code>)</p>
+
+<section><h2>Consultar reserva</h2>
+<label>Código</label><input id="codigo" placeholder="RES-1" autocomplete="off"><small id="e-codigo"></small>
+<button id="b-con" disabled>Consultar</button><div id="r-con"></div></section>
+
+<section><h2>Registrar reserva</h2>
+<label>Fecha y hora</label><input id="fechaHora" type="datetime-local"><small id="e-fechaHora"></small>
+<label>Personas</label><input id="personas" type="number" value="2"><small id="e-personas"></small>
+<label>ID de cliente</label><input id="clienteId" type="number" placeholder="1"><small id="e-clienteId"></small>
+<label>ID de mesa</label><input id="mesaId" type="number" placeholder="3"><small id="e-mesaId"></small>
+<button id="b-reg" disabled>Registrar</button><div id="r-reg"></div></section>
+
+<script>
+const WS = 'http://localhost:8080/ws/reservas', NS = 'http://sazonpro.uio.edu/reservas';
+document.getElementById('url').textContent = WS + '?wsdl';
+const $ = (id) => document.getElementById(id);
+const reglas = {
+  codigo: (v) => (/^RES-\d+$/.test(v) ? '' : 'Formato RES-<número>'),
+  fechaHora: (v) => (!v ? 'Obligatoria' : new Date(v) <= new Date() ? 'Debe ser futura' : ''),
+  personas: (v) => (v >= 1 && v <= 12 && Number.isInteger(+v) ? '' : 'Entre 1 y 12'),
+  clienteId: (v) => (v > 0 ? '' : 'Obligatorio'), mesaId: (v) => (v > 0 ? '' : 'Obligatorio'),
+};
+function validar(campos, boton) {
+  let ok = true;
+  campos.forEach((c) => { const m = reglas[c]($(c).value); $('e-' + c).textContent = m; $(c).classList.toggle('bad', !!m); if (m) ok = false; });
+  $(boton).disabled = !ok;
+}
+const g1 = ['codigo'], g2 = ['fechaHora', 'personas', 'clienteId', 'mesaId'];
+g1.forEach((c) => $(c).addEventListener('input', () => validar(g1, 'b-con')));
+g2.forEach((c) => $(c).addEventListener('input', () => validar(g2, 'b-reg')));
+
+async function enviar(op, campos, salida) {
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const cuerpo = campos.map((c) => `<n:${c}>${esc($(c).value)}</n:${c}>`).join('');
+  const xml = `<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><n:${op} xmlns:n="${NS}">${cuerpo}</n:${op}></s:Body></s:Envelope>`;
+  const out = $(salida);
+  try {
+    const r = await fetch(WS, { method: 'POST', headers: { 'Content-Type': 'text/xml' }, body: xml });
+    const texto = await r.text();
+    const d = new DOMParser().parseFromString(texto, 'text/xml');
+    const fault = d.getElementsByTagName('faultstring')[0];
+    if (fault) {
+      out.innerHTML = `<div class="fault"><b>SOAP Fault:</b> ${esc(fault.textContent)}</div>`;
+    } else {
+      const resp = d.getElementsByTagNameNS(NS, op + 'Response')[0];
+      const filas = [...resp.children].map((n) => `<b>${n.localName}:</b> ${esc(n.textContent)}`).join('<br>');
+      out.innerHTML = `<div class="ok">${filas}</div>`;
+    }
+    out.insertAdjacentHTML('beforeend', `<details><summary>Ver sobres SOAP</summary><pre>${esc(xml)}</pre><pre>${esc(texto)}</pre></details>`);
+  } catch { out.innerHTML = '<div class="fault">No se pudo conectar con el sistema (¿back encendido en el puerto 8080?)</div>'; }
+}
+$('b-con').onclick = () => enviar('ConsultarReserva', ['codigo'], 'r-con');
+$('b-reg').onclick = () => enviar('RegistrarReserva', g2, 'r-reg');
+</script></body></html>
